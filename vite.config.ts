@@ -22,7 +22,7 @@ function spaFallback(): Plugin {
   return {
     name: 'spa-fallback',
     apply: 'build',
-    closeBundle() {
+    writeBundle() {
       const dist = resolve('dist')
       copyFileSync(resolve(dist, 'index.html'), resolve(dist, '404.html'))
     },
