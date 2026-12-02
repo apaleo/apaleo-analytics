@@ -318,7 +318,7 @@ async function fetchLive(creds){
     if(!env){byEnv[name]=null;continue;}
     setStatus('Reading '+name+'…');
     const v=await api('/v2/configs/'+found.cfg.configId+'/environments/'+env.environmentId+'/values',creds);
-    const m={};for(const sv of v.settingValues||[]){const k=(sv.setting&&sv.setting.key)||sv.settingKey||sv.key;if(k)m[k]=sv;}
+    const m={};for(const sv of v.settingFormulas||v.settingValues||[]){const k=(sv.setting&&sv.setting.key)||sv.settingKey||sv.key;if(k)m[k]=sv;}
     byEnv[name]=m;
   }
   if(!ENVS.some(e=>byEnv[e]))throw new ApiError('config','Main Config (V2) has no Production or Staging environment.');
