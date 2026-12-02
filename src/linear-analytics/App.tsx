@@ -15,7 +15,8 @@ import {
   writeStoredSource,
   type StoredSourceMeta,
 } from './persistence/datasetStore.ts'
-import { readLinearApiKey } from './persistence/linearKey.ts'
+import { readCredential } from '../host/credentials.ts'
+import { useHostApi } from '../host/hostApi.ts'
 import { readPreferences, rememberRecentFile, updatePreferences, type RecentFile } from './persistence/preferences.ts'
 import { parseSourceId, sourceIdFromDataset, type SourceId } from './persistence/sourceId.ts'
 import { loadSourceSelection } from './persistence/sourceSwitch.ts'
@@ -92,6 +93,7 @@ function AnalyticsScreen({
   onTheme: (theme: ThemeName) => void
 }) {
   const { t } = useI18n()
+  const host = useHostApi()
   const loadGeneration = useRef(0)
   const switchGeneration = useRef(0)
   const refreshAbort = useRef<AbortController | null>(null)
@@ -111,7 +113,7 @@ function AnalyticsScreen({
   const [statusTeam, setStatusTeam] = useState('')
   const filtered = applyFilterState(dataset, filters)
   const countedItems = applySubIssueFilter(filtered.items, includeSubIssues)
-  const linearKey = linearPicker ? readLinearApiKey() : null
+  const linearKey = linearPicker ? readCredential('linear') : null
   const sourceBusy = sourceStatus !== 'idle'
 
   useEffect(() => {
@@ -249,7 +251,7 @@ function AnalyticsScreen({
     setSourceStatus('refreshing')
     setStatusTeam(dataset.metadata.linearTeamName ?? dataset.metadata.sourceName)
     try {
-      const apiKey = readLinearApiKey()
+      const apiKey = readCredential('linear')
       if (!apiKey) {
         setNotice({ kind: 'linear-need-key' })
         return
@@ -306,7 +308,7 @@ function AnalyticsScreen({
           if (generation !== switchGeneration.current) return { ok: false, error: 'canceled', canceled: true }
           if (touched) setSources(touched)
           applyActivePreferences(loaded, id)
-          const apiKey = readLinearApiKey()
+          const apiKey = readCredential('linear')
           if (!apiKey) return { ok: false, error: 'need-key' }
           return refreshLinearDataset(loaded, { apiKey, signal: controller.signal })
         },
@@ -417,7 +419,7 @@ function AnalyticsScreen({
             onLoadExample={() => acceptFile(loadExampleDataset(), 'Example Data')}
             onOpenAdapter={(service) => setNotice({ kind: 'adapter', service })}
             onImportLinear={() => {
-              if (!readLinearApiKey()) {
+              if (!readCredential('linear')) {
                 setNotice({ kind: 'linear-need-key' })
                 return
               }
@@ -489,7 +491,8 @@ function AnalyticsScreen({
             className="menu__action"
             onClick={() => {
               setNotice(null)
-              setSettingsRequest((current) => current + 1)
+              if (host) host.openSettings()
+              else setSettingsRequest((current) => current + 1)
             }}
           >
             {t('linearOpenSettings')}

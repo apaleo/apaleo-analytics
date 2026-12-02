@@ -4,7 +4,6 @@ import type { ThemeName } from '../theme.tsx'
 import { useTheme } from '../theme.tsx'
 import { UI_LOCALE, useI18n, type MessageKey } from '../i18n.tsx'
 import type { StoredSourceMeta } from '../../persistence/datasetStore.ts'
-import { LinearSettingsFields } from '../linear/LinearSettingsFields.tsx'
 import { SourceSwitcher } from './SourceSwitcher.tsx'
 import { Wordmark } from './Wordmark.tsx'
 
@@ -214,7 +213,6 @@ export function TopBar({
               </SegmentButton>
             </div>
           </div>
-          <LinearSettingsFields />
         </Menu>
       </div>
       <SourceSwitcher

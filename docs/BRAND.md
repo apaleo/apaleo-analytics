@@ -1,6 +1,6 @@
 # Brand (provisional)
 
-The Analytics chrome in `src/app` uses a stand-in for Apaleo Brand Identity. The Notion page is not applied: the Notion connector is unauthenticated in this environment, and a public fetch of the page returns 404. Replace every value in this note when that page can be read. Do not treat these tokens as locked.
+The Analytics chrome in `src/linear-analytics` uses a stand-in for Apaleo Brand Identity. The Notion page is not applied: the Notion connector is unauthenticated in this environment, and a public fetch of the page returns 404. Replace every value in this note when that page can be read. Do not treat these tokens as locked.
 
 Public signals used until then:
 
@@ -14,7 +14,7 @@ Public signals used until then:
 
 ## Themes
 
-Light and Dark both stay. Settings still switches them. Variables live on the theme root in `src/app/src/ui/theme.tsx` and drive shell, dialogs, and charts (`--aa-*`, including `--aa-chart-1` … `--aa-chart-5`).
+Light and Dark both stay. Settings still switches them. Variables live on the theme root in `src/linear-analytics/ui/theme.tsx` and drive shell, dialogs, and charts (`--aa-*`, including `--aa-chart-1` … `--aa-chart-5`).
 
 Light is White and Ebony, with surfaces pulled a step toward fern. Dark Fern is the accent, with white text on it. Dark is an Ebony family: page `#111827`, raised surface `#1f2937`, sidebar `#0b1220`. Dark Fern is too dark to sit on Ebony as a button fill, so the dark accent is a lifted fern (`#c5d68a`) with Ebony text. That dark palette is not the previous forest-green theme.
 
@@ -38,7 +38,7 @@ Control radii stay 8px and chart frames stay 12px. Notion spacing and radius rul
 
 ## Type
 
-UI text uses [DM Sans](https://fonts.google.com/specimen/DM+Sans) from Google Fonts (`src/app/index.html`), then `Segoe UI`, `system-ui`, and `sans-serif`. Chart tick labels inherit that stack and use tabular lining numbers. DM Sans is a stand-in until the Brand Identity typefaces are known.
+UI text uses [DM Sans](https://fonts.google.com/specimen/DM+Sans) from Google Fonts (`index.html`), then `Segoe UI`, `system-ui`, and `sans-serif`. Chart tick labels inherit that stack and use tabular lining numbers. DM Sans is a stand-in until the Brand Identity typefaces are known.
 
 ## Wordmark
 

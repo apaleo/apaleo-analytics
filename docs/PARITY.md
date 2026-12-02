@@ -1,6 +1,6 @@
 # Analytics parity
 
-Status: full analytics React port, phases 0–7. The app is `src/app` (Vite, React, TypeScript). This note compares that app with the frozen legacy UI in `original/analytics/index.html`.
+Status: full analytics React port, phases 0–7. The app is `src/linear-analytics` inside the Vite host at the repository root. This note compares that app with the frozen legacy UI in `original/analytics/index.html`.
 
 `original/` is a frozen reference. Do not modify, delete, or reformat it.
 

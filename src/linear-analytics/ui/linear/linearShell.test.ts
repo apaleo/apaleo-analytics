@@ -11,14 +11,13 @@ import type { LinearTeam } from '../../data/linear/types.ts'
 import { linearExportFillPercent, TeamPickerDialog, TeamPickerView } from './TeamPickerDialog.tsx'
 
 describe('Linear shell', () => {
-  it('links to create a Linear API key from Settings', () => {
+  it('keeps theme in Settings and leaves API keys to the host', () => {
     const html = renderShell(createElement(TopBar, { ...barProps(), initialMenu: 'settings' }))
 
-    expect(html).toContain('Linear API key')
-    expect(html).toContain('>Create API key<')
-    expect(html).toContain('href="https://linear.app/apaleocom/settings/account/security/api-keys/new"')
-    expect(html).toContain('target="_blank"')
-    expect(html).toContain('rel="noopener noreferrer"')
+    expect(html).toContain('>Light<')
+    expect(html).toContain('>Dark<')
+    expect(html).not.toContain('Linear API key')
+    expect(html).not.toContain('Create API key')
   })
 
   it('shows Linear in the Data menu and Refresh when that source is active', () => {

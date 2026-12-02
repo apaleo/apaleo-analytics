@@ -1,0 +1,372 @@
+<title>Feature Flag Accounts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column — search bar, then one row per flag with Production and Staging account lists side by side */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#17202b; --muted:#5d6876; --line:#dde2e8;
+  --accent:#2f5fd0; --accent-soft:#e7eefc; --prod:#1f7a4d; --prod-soft:#e3f3ea; --stg:#9a5b00; --stg-soft:#fbefd9; --mark:#ffe58a; --bad:#b3261e;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --panel:#1a2029; --fg:#e6eaf0; --muted:#9aa5b3; --line:#2b3340;
+  --accent:#86a8f5; --accent-soft:#1f2b45; --prod:#6fd39d; --prod-soft:#16302a; --stg:#f0b75e; --stg-soft:#33280f; --mark:#6b5a12; --bad:#f2938c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --panel:#1a2029; --fg:#e6eaf0; --muted:#9aa5b3; --line:#2b3340;
+  --accent:#86a8f5; --accent-soft:#1f2b45; --prod:#6fd39d; --prod-soft:#16302a; --stg:#f0b75e; --stg-soft:#33280f; --mark:#6b5a12; --bad:#f2938c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45}
+.wrap{max-width:960px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.head>div{min-width:0}
+h1{font-size:22px;font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.sub b{color:var(--fg);font-weight:500}
+.refresh{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:320px}
+.status{font-size:12.5px;color:var(--muted);text-align:right}
+.status.ok{color:var(--prod)} .status.err{color:var(--bad)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+@media (max-width:640px){.bar{grid-template-columns:1fr}.refresh{align-items:flex-start}.status{text-align:left}}
+label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:0}
+select,input{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%;box-sizing:border-box}
+#q{font-family:var(--mono)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+.count b{color:var(--fg);font-weight:600}
+.btns{display:flex;gap:8px;align-items:center}
+button{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:500}
+button[disabled]{opacity:.6;cursor:progress}
+.tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;background:var(--panel)}
+.c-feat{width:28%;min-width:180px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--accent-soft)}
+.feat{font-weight:500}
+.flag{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.codes{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:normal}
+.codes .n{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);margin-bottom:2px}
+.none{color:var(--muted);font-family:var(--sans)}
+.all{font-family:var(--sans);font-weight:500;color:var(--stg)}
+.missing{font-family:var(--sans);color:var(--bad)}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.env{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;text-transform:none;letter-spacing:0}
+.env.Production{color:var(--prod);background:var(--prod-soft)}
+.env.Staging{color:var(--stg);background:var(--stg-soft)}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+.notes{color:var(--muted);font-size:13px;margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;max-width:72ch}
+.toast{color:var(--prod);font-size:13px}
+.links{display:flex;gap:12px;font-size:12.5px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+a{color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 18px 48px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+.dlg{display:flex;flex-direction:column;gap:14px;padding:20px}
+.dlg h2{font-size:17px;font-weight:600;margin:0}
+.dlg p{margin:0;color:var(--muted);font-size:13.5px}
+.dlg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dlg .err{color:var(--bad);font-size:13px}
+.dlg .fine{font-size:12px}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>Feature flag accounts</h1>
+      <p class="sub">Accounts switched on for each packaged feature flag in ConfigCat (Main Config V2). Data from the export of <b id="asof"></b>.</p>
+    </div>
+    <div class="refresh">
+      <button type="button" class="primary" id="refresh">Refresh data</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <div class="links"><button type="button" class="linkbtn" id="creds">API credentials</button><button type="button" class="linkbtn" id="loadfile">Load export file</button></div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <form class="bar" id="filters" role="search">
+    <label for="q">Account code
+      <input id="q" type="search" placeholder="Search, e.g. KOEH or KO" autocomplete="off" spellcheck="false">
+    </label>
+    <label for="flag">Flag
+      <select id="flag"><option value="">All flags</option></select>
+    </label>
+  </form>
+
+  <div class="meta">
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="btns">
+      <span class="toast" id="toast" hidden></span>
+      <button type="button" id="copy">Copy account codes</button>
+      <button type="button" id="reset">Clear filters</button>
+    </div>
+  </div>
+
+  <div class="tablebox">
+    <table>
+      <thead><tr>
+        <th scope="col" class="c-feat">Feature</th>
+        <th scope="col"><span class="env Production">Production</span></th>
+        <th scope="col"><span class="env Staging">Staging</span></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <ul class="notes">
+    <li>"All accounts" means the flag is on by default in that environment, so every account has it.</li>
+    <li>MCP read-only and read/write have no flag in ConfigCat. Users get them through the MCP Read and MCP Manage roles.</li>
+    <li>Agentic dashboards: for some accounts the flag is on only for named users, not the whole account. Those accounts are listed too.</li>
+    <li>Internal and test accounts are included, for example RRQL, NVAR, UZKC, RYUH and DEMO.</li>
+    <li>Refresh data reads Main Config (V2) live from the ConfigCat Public Management API with your API credentials, which stay in this browser. Load export file does the same from a JSON export. Editors of this page save the result for everyone; other viewers keep it in their own browser.</li>
+  </ul>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form class="dlg" id="dlg-form" method="dialog">
+    <h2 id="dlg-title">ConfigCat API credentials</h2>
+    <p>Refresh data reads the flags from the ConfigCat Public Management API. Enter the Basic auth username and password of your Public API credentials.</p>
+    <p><a href="https://app.configcat.com/my-account/public-api-credentials" target="_blank" rel="noopener noreferrer">Generate Public API credentials in ConfigCat</a></p>
+    <label for="cc-user">Basic auth username
+      <input id="cc-user" autocomplete="off" spellcheck="false" required>
+    </label>
+    <label for="cc-pass">Basic auth password
+      <input id="cc-pass" type="password" autocomplete="off" required>
+    </label>
+    <p class="fine">Saved only in this browser, readable by anyone using it. Use credentials with access to Main Config (V2) only, and remove them when you are done.</p>
+    <div class="err" id="dlg-err" hidden></div>
+    <div class="row">
+      <button type="button" id="dlg-forget">Remove saved credentials</button>
+      <button type="button" id="dlg-cancel">Cancel</button>
+      <button type="submit" class="primary" id="dlg-save">Save and refresh</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const FLAGS=[["Staff agent – read-only","staffFacingAgent"],["Staff agent – read/write","cohostWritesEnabled"],["Context Manager","operatingModelManager"],["Agentic dashboards","fluidDashboard"],["Data warehouse","enableDataplatformApiAccess"],["SSO / SAML","singleSignOn"],["Custom user roles","customUserRoles"],["IP safelisting","ipAllowlistingEnabled"]];
+const ENVS=["Production","Staging"];
+let DATA=/*@DATA@*/null;
+let ASOF="@ASOF@";
+const TPL="@TPL@";
+const $=id=>document.getElementById(id);
+const qEl=$('q'),flagEl=$('flag'),tb=$('rows');
+for(const [name,f] of FLAGS){const o=document.createElement('option');o.value=f;o.textContent=name+' ('+f+')';flagEl.appendChild(o);}
+
+function list(r,env){return r[2][env];}
+function visible(){
+  const q=qEl.value.trim().toUpperCase(),f=flagEl.value;
+  return DATA.filter(r=>(!f||r[1]===f)&&(!q||ENVS.some(e=>{const l=list(r,e)||[];return l.includes('*')||l.some(c=>c.includes(q));})));
+}
+function codesCell(tr,l,q){
+  const td=tr.insertCell();td.className='codes';
+  const span=(cls,t)=>{const s=document.createElement('span');s.className=cls;s.textContent=t;td.appendChild(s);};
+  if(l===null||l===undefined){span('missing','Flag not in this environment');return;}
+  if(!l.length){span('none','None');return;}
+  if(l[0]==='*'){span('all','All accounts (on by default)');return;}
+  span('n',l.length+(l.length===1?' account':' accounts'));
+  l.forEach((c,i)=>{
+    const p=q?c.indexOf(q):-1;
+    if(p<0)td.append(c);else{td.append(c.slice(0,p));const m=document.createElement('mark');m.textContent=c.slice(p,p+q.length);td.append(m,c.slice(p+q.length));}
+    if(i<l.length-1)td.append(', ');
+  });
+}
+function matchingCodes(rows,q){const s=new Set();rows.forEach(r=>ENVS.forEach(e=>(list(r,e)||[]).forEach(c=>{if(c!=='*'&&(!q||c.includes(q)))s.add(c);})));return s;}
+function render(){
+  $('asof').textContent=ASOF;
+  const q=qEl.value.trim().toUpperCase();
+  const rows=visible();
+  tb.replaceChildren();
+  for(const r of rows){
+    const tr=tb.insertRow();
+    const tf=tr.insertCell();tf.className='feat';tf.append(r[0]);const fl=document.createElement('span');fl.className='flag';fl.textContent=r[1];tf.appendChild(fl);
+    for(const e of ENVS)codesCell(tr,list(r,e),q);
+  }
+  if(!rows.length){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=3;td.className='empty';td.textContent=q?'No flag in this selection is switched on for "'+q+'".':'No flags match these filters.';}
+  const codes=matchingCodes(rows,q);
+  const c=$('count');c.replaceChildren();
+  const b1=document.createElement('b');b1.textContent=rows.length;const b2=document.createElement('b');b2.textContent=codes.size;
+  c.append(b1,rows.length===1?' flag · ':' flags · ',b2,(q?' matching':'')+(codes.size===1?' account':' accounts'));
+}
+
+/* Parsing a ConfigCat config export */
+const POSITIVE=new Set([2,16,20]); // CONTAINS ANY OF, IS ONE OF, EQUALS
+function accountsFor(f){
+  if(!f)return null;
+  if(f.defaultValue&&f.defaultValue.boolValue===true)return ['*'];
+  const s=new Set();
+  for(const r of f.targetingRules||[]){
+    if(!r.value||r.value.boolValue!==true)continue;
+    for(const c of r.conditions||[]){
+      if(c.comparisonAttribute!=='AccountCode'&&c.comparisonAttribute!=='Identifier')continue;
+      if(!POSITIVE.has(c.comparator))continue;
+      const cv=c.comparisonValue||{};
+      for(const x of cv.stringListValue||[]){const v=String(x.s||'').trim();if(v)s.add(v);}
+      if(cv.stringValue){const v=String(cv.stringValue).trim();if(v)s.add(v);}
+    }
+  }
+  return [...s].sort();
+}
+function parseExport(j){
+  const envs=j&&j.configEnvironmentSettingValues;
+  if(!Array.isArray(envs)||!envs.length)throw new Error('This file is not a ConfigCat config export (no environments found).');
+  const by={};for(const e of envs){const m={};for(const f of e.evaluationFormulas||[])m[f.settingKey]=f;by[e.environmentName]=m;}
+  if(!ENVS.some(e=>by[e]))throw new Error('The file has no Production or Staging environment.');
+  const found=FLAGS.filter(([,k])=>ENVS.some(e=>by[e]&&by[e][k])).length;
+  if(!found)throw new Error('None of the '+FLAGS.length+' flags is in this file. Export Main Config (V2).');
+  return FLAGS.map(([name,k])=>{const env={};for(const e of ENVS)env[e]=by[e]?accountsFor(by[e][k]):null;return [name,k,env];});
+}
+function asofFrom(name){
+  const m=/_(\d{4})(\d{2})(\d{2})\d{0,6}\.json$/i.exec(name||'');
+  const d=m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):new Date();
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:m?'UTC':undefined});
+}
+
+/* Rebuilding this page with new data, for saving */
+function decodeB64(b){const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+function buildPage(data,asof){
+  const A='@',safe=v=>JSON.stringify(v).replace(/</g,'\\u003c');
+  const content=decodeB64(TPL)
+    .replace('let DATA=/*'+A+'DATA'+A+'*/null;',()=>'let DATA='+safe(data)+';')
+    .replace('let ASOF="'+A+'ASOF'+A+'";',()=>'let ASOF='+safe(asof)+';')
+    .replace('const TPL="'+A+'TPL'+A+'";',()=>'const TPL='+JSON.stringify(TPL)+';');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'+content+'</body></html>';
+}
+function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'');}
+
+/* Saving the new data */
+async function applyAndSave(data,asof){
+  DATA=data;ASOF=asof;render();
+  const btn=$('refresh');
+  let art=null;try{art=window.claude&&await window.claude.use('artifact');}catch(e){}
+  if(!art){btn.disabled=false;setStatus('Showing data from '+asof+' in this browser.','ok');return;}
+  setStatus('Saving for everyone…');
+  try{await art.publish(buildPage(data,asof));setStatus('Saved. Reloading…','ok');}
+  catch(e){
+    btn.disabled=false;const c=e&&e.code;
+    if(c==='conflict')setStatus('Someone saved a newer version. The page is reloading to it.','err');
+    else if(['not_writer','not_granted','not_declared','consent_required','capability_disabled'].includes(c))setStatus('Showing data from '+asof+' in this browser. You can view this page but not save it for others.','ok');
+    else if(c==='rate_limited')setStatus('Saving too often. Wait a minute and try again.','err');
+    else setStatus('Could not save ('+(c||'unknown error')+'). The new data is shown in this browser.','err');
+  }
+}
+
+/* Export file */
+$('loadfile').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async ev=>{
+  const file=ev.target.files&&ev.target.files[0];ev.target.value='';
+  if(!file)return;
+  $('refresh').disabled=true;setStatus('Reading '+file.name+'…');
+  let data;
+  try{data=parseExport(JSON.parse(await file.text()));}
+  catch(e){$('refresh').disabled=false;setStatus(e instanceof SyntaxError?'That file is not valid JSON. Choose the ConfigCat JSON export.':e.message,'err');return;}
+  await applyAndSave(data,asofFrom(file.name));
+});
+
+/* ConfigCat Public Management API */
+const API='https://api.configcat.com';
+const CRED_KEY='ffa.configcat.credentials';
+function getCreds(){try{const c=JSON.parse(localStorage.getItem(CRED_KEY)||'null');return c&&c.user&&c.pass?c:null;}catch(e){return null;}}
+function setCreds(c){try{if(c)localStorage.setItem(CRED_KEY,JSON.stringify(c));else localStorage.removeItem(CRED_KEY);return true;}catch(e){return false;}}
+let sessionCreds=null;
+class ApiError extends Error{constructor(kind,msg){super(msg);this.kind=kind;}}
+async function api(path,creds){
+  let res;
+  try{res=await fetch(API+path,{headers:{'Authorization':'Basic '+btoa(unescape(encodeURIComponent(creds.user+':'+creds.pass))),'Accept':'application/json'}});}
+  catch(e){throw new ApiError('network','This page could not reach api.configcat.com. The browser blocked the request: claude.ai pages may not call outside sites, and ConfigCat may not allow calls from web pages. Use Load export file instead.');}
+  if(res.status===401||res.status===403)throw new ApiError('auth','ConfigCat refused these credentials ('+res.status+'). Check the username and password.');
+  if(res.status===429)throw new ApiError('rate','ConfigCat is rate limiting requests. Try again in a minute.');
+  if(!res.ok)throw new ApiError('http','ConfigCat answered '+res.status+' for '+path+'.');
+  return res.json();
+}
+const COMPARATOR_POS=new Set([2,16,20,'isOneOf','sensitiveIsOneOf','containsAnyOf','equals','sensitiveEquals','textEquals','sensitiveTextEquals','sensitiveTextIsOneOf','textIsOneOf']);
+function accountsFromApi(sv){
+  if(!sv)return null;
+  const dv=sv.defaultValue||{};
+  if(dv.boolValue===true)return ['*'];
+  const s=new Set();
+  for(const r of sv.targetingRules||[]){
+    if(!r.value||r.value.boolValue!==true)continue;
+    for(const cond of r.conditions||[]){
+      const c=cond.userCondition||cond;
+      if(c.comparisonAttribute!=='AccountCode'&&c.comparisonAttribute!=='Identifier')continue;
+      if(!COMPARATOR_POS.has(c.comparator))continue;
+      const cv=c.comparisonValue||{};
+      for(const x of cv.listValue||cv.stringListValue||[]){const v=String((x&&(x.value??x.s))??'').trim();if(v)s.add(v);}
+      if(cv.stringValue){const v=String(cv.stringValue).trim();if(v)s.add(v);}
+    }
+  }
+  return [...s].sort();
+}
+async function fetchLive(creds){
+  setStatus('Connecting to ConfigCat…');
+  const products=await api('/v1/products',creds);
+  let found=null;
+  for(const p of products){
+    const configs=await api('/v1/products/'+p.productId+'/configs',creds);
+    const cfg=configs.find(c=>/main config/i.test(c.name)&&/v2/i.test(c.name))||configs.find(c=>/main config/i.test(c.name));
+    if(cfg){found={p,cfg};break;}
+  }
+  if(!found)throw new ApiError('config','No config named "Main Config (V2)" was found with these credentials.');
+  const envs=await api('/v1/products/'+found.p.productId+'/environments',creds);
+  const byEnv={};
+  for(const name of ENVS){
+    const env=envs.find(e=>e.name.toLowerCase()===name.toLowerCase());
+    if(!env){byEnv[name]=null;continue;}
+    setStatus('Reading '+name+'…');
+    const v=await api('/v2/configs/'+found.cfg.configId+'/environments/'+env.environmentId+'/values',creds);
+    const m={};for(const sv of v.settingValues||[]){const k=(sv.setting&&sv.setting.key)||sv.settingKey||sv.key;if(k)m[k]=sv;}
+    byEnv[name]=m;
+  }
+  if(!ENVS.some(e=>byEnv[e]))throw new ApiError('config','Main Config (V2) has no Production or Staging environment.');
+  return FLAGS.map(([name,k])=>{const env={};for(const e of ENVS)env[e]=byEnv[e]?accountsFromApi(byEnv[e][k]):null;return [name,k,env];});
+}
+async function refreshLive(creds){
+  const btn=$('refresh');btn.disabled=true;
+  try{
+    const data=await fetchLive(creds);
+    const asof=new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' (live)';
+    await applyAndSave(data,asof);
+  }catch(e){
+    btn.disabled=false;
+    setStatus(e.message||'Refresh failed.','err');
+    if(e.kind==='auth')openDlg(e.message);
+  }
+}
+
+/* Credentials dialog */
+const dlg=$('dlg');
+function openDlg(err){
+  const c=getCreds()||sessionCreds;
+  $('cc-user').value=c?c.user:'';$('cc-pass').value=c?c.pass:'';
+  const el=$('dlg-err');el.hidden=!err;el.textContent=err||'';
+  $('dlg-forget').hidden=!getCreds();
+  try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}
+  $('cc-user').focus();
+}
+$('dlg-cancel').addEventListener('click',()=>dlg.close());
+$('dlg-forget').addEventListener('click',()=>{setCreds(null);sessionCreds=null;dlg.close();setStatus('Saved credentials removed from this browser.','ok');});
+$('dlg-form').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const c={user:$('cc-user').value.trim(),pass:$('cc-pass').value};
+  if(!c.user||!c.pass){const el=$('dlg-err');el.hidden=false;el.textContent='Enter both the username and the password.';return;}
+  sessionCreds=c;
+  if(!setCreds(c))setStatus('This browser does not allow saving the credentials; they are kept until you close the page.');
+  dlg.close();refreshLive(c);
+});
+$('creds').addEventListener('click',()=>openDlg());
+$('refresh').addEventListener('click',()=>{const c=getCreds()||sessionCreds;if(c)refreshLive(c);else openDlg();});
+
+qEl.addEventListener('input',render);flagEl.addEventListener('input',render);
+$('filters').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{qEl.value='';flagEl.value='';render();});
+$('copy').addEventListener('click',()=>{
+  const text=[...matchingCodes(visible(),qEl.value.trim().toUpperCase())].sort().join(', ');
+  const t=$('toast');const done=m=>{t.textContent=m;t.hidden=false;setTimeout(()=>{t.hidden=true;},1800);};
+  try{navigator.clipboard.writeText(text).then(()=>done('Copied')).catch(()=>done('Copy not allowed here'));}catch(e){done('Copy not allowed here');}
+});
+render();
+</script>

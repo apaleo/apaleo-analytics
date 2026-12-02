@@ -1,0 +1,192 @@
+.host {
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--aa-bg);
+  color: var(--aa-text);
+}
+
+.host__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  background: var(--aa-surface);
+  color: var(--aa-text);
+  border-bottom: 1px solid var(--aa-border);
+}
+
+.host__switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.host__switcher-label {
+  font-weight: 600;
+}
+
+.host__switcher select,
+.host__settings,
+.host-dialog__close,
+.host-field button,
+.host-field a {
+  font: inherit;
+}
+
+.host__switcher select {
+  padding: 6px 8px;
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  background: var(--aa-bg);
+  color: var(--aa-text);
+}
+
+.host__settings {
+  margin-left: auto;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.host__settings:hover {
+  background: var(--aa-accent-soft);
+  color: var(--aa-accent-strong);
+}
+
+.host__app {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.host__app .shell,
+.host__app > iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
+
+.host__loading {
+  margin: 24px;
+}
+
+.host-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(17 24 39 / 45%);
+  padding: 24px;
+}
+
+.host-dialog__panel {
+  width: min(480px, 100%);
+  max-height: min(640px, 100%);
+  overflow: auto;
+  background: var(--aa-surface);
+  color: var(--aa-text);
+  border: 1px solid var(--aa-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--aa-shadow);
+}
+
+.host-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.host-dialog__head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.host-dialog__close {
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  background: var(--aa-bg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.host-dialog__save {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.host-dialog__save button {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 14px;
+  background: var(--aa-accent);
+  color: var(--aa-on-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.host-dialog__warning,
+.host-field__sent,
+.host-field__note {
+  color: var(--aa-muted);
+}
+
+.host-dialog__warning {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.host-field a {
+  color: var(--aa-blue);
+}
+
+.host-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.host-field__heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.host-field__label {
+  margin: 0;
+  font-weight: 600;
+}
+
+.host-field__sent,
+.host-field__note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.host-field input {
+  padding: 8px 10px;
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  background: var(--aa-bg);
+  color: inherit;
+}
+
+.host-field__control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
