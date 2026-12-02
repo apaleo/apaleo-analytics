@@ -1,4 +1,4 @@
-import standaloneHtml from './dist/feature-flag-accounts-standalone.html?raw'
+import standaloneHtml from './feature-flag-accounts-standalone.html?raw'
 import { syncFeatureFlagsCredentials } from '../host/credentials.ts'
 
 /** Renders the standalone Feature Flags page. Scripts stay inside the iframe document. */
