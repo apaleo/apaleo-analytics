@@ -46,6 +46,37 @@ export const credentialCatalog: readonly CredentialDefinition[] = [
     createUrl: 'https://app.configcat.com/my-account/public-api-credentials',
     group: 'ConfigCat',
   },
+  {
+    id: 'datadog-pat',
+    label: 'Access Token (Personal Settings > Access Tokens; use this instead of the two keys below)',
+    storageKey: 'twig.analytics.datadog.pat',
+    sentTo: 'Datadog DDSQL API (api.<site>/api/v2/ddsql) as Authorization: Bearer, by API & UI Usage. In Datadog click New Access Token and paste the token value shown once. Needs the timeseries_query scope and logs read access.',
+    createUrl: 'https://app.datadoghq.com/personal-settings/access-tokens',
+    group: 'Datadog',
+  },
+  {
+    id: 'datadog-api-key',
+    label: 'API Key (Organization Settings > API Keys)',
+    storageKey: 'twig.analytics.datadog.apiKey',
+    sentTo: 'Datadog DDSQL API (api.<site>/api/v2/ddsql), by API & UI Usage. Needs the timeseries_query scope and logs read access.',
+    createUrl: 'https://app.datadoghq.com/organization-settings/api-keys',
+    group: 'Datadog',
+  },
+  {
+    id: 'datadog-app-key',
+    label: 'Application Key (Personal Settings > Application Keys; the secret Key value, not the Key ID)',
+    storageKey: 'twig.analytics.datadog.appKey',
+    sentTo: 'Datadog DDSQL API (api.<site>/api/v2/ddsql), by API & UI Usage. Needs the timeseries_query scope and logs read access.',
+    createUrl: 'https://app.datadoghq.com/personal-settings/application-keys',
+    group: 'Datadog',
+  },
+  {
+    id: 'hubspot',
+    label: 'HubSpot private app token',
+    storageKey: 'twig.analytics.hubspot.apiKey',
+    sentTo: 'https://api.hubapi.com/crm/v3 (customer names in API & UI Usage). Scope: crm.objects.custom.read.',
+    createUrl: 'https://app.hubspot.com/private-apps/3981662',
+  },
 ]
 
 /** JSON `{user, pass}` read by the standalone Feature Flags page. */

@@ -31,6 +31,10 @@ Feature Flags is registered (`id` `feature-flags`, dropdown label **Feature Flag
 
 ConfigCat username and password are stored as `twig.analytics.configcat.user` and `twig.analytics.configcat.password`. When the Feature Flags mount renders, those host values are written to `ffa.configcat.credentials` as JSON `{user, pass}` when both are non-empty, so the page's **Refresh** can use Basic auth. If both host fields are empty, that page key is removed. If only one is set, a key the page already saved is left in place. The values are sent to the ConfigCat Public API only when that page refreshes. Feature Flags does not use PostHog.
 
+## API & UI Usage
+
+API & UI Usage is registered (`id` `api-ui-usage`, dropdown label **API & UI Usage**). Locally it is `/api-ui-usage`. It reads the Apaleo API request logs from Datadog (DDSQL API) and Live account names from HubSpot, with the credentials stored in Settings as `twig.analytics.datadog.pat` (a Datadog personal access token) or `twig.analytics.datadog.apiKey` + `twig.analytics.datadog.appKey`, and `twig.analytics.hubspot.apiKey`. Datadog and HubSpot reject cross-origin browser requests, so the data only loads under `npm run dev` or `npm run preview`, which forward the calls through the proxy in `vite.config.ts`. See [src/api-ui-usage/README.md](src/api-ui-usage/README.md).
+
 ## Add an analytics app
 
 1. Create `src/<app-name>/` and export a React mount component (the default export of a module the host can `import()`).

@@ -24,6 +24,12 @@ export const analyticsApps: readonly AnalyticsApp[] = [
     mount: lazy(() => import('../feature-flags/mount.tsx')),
     credentialIds: ['configcat-user', 'configcat-password'],
   },
+  {
+    id: 'api-ui-usage',
+    label: 'API & UI Usage',
+    mount: lazy(() => import('../api-ui-usage/App.tsx')),
+    credentialIds: ['datadog-pat', 'datadog-api-key', 'datadog-app-key', 'hubspot'],
+  },
 ]
 
 export const defaultAppId = analyticsApps[0]?.id ?? 'linear-analytics'
