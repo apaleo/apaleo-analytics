@@ -13,7 +13,6 @@ import {
   daily,
   hours,
   modules,
-  nameLookup,
   regular10,
   TARGET_DAYS,
   typeValue,
@@ -24,14 +23,13 @@ import { toNumber } from './data/types.ts'
 import { AccountModulesChart, DailyChart, HoursChart, ModulesChart, TypeChart } from './ui/charts.tsx'
 import { fmt, moduleLabel, pct } from './ui/format.ts'
 
-type Credentials = { ddPat: string | null; ddApi: string | null; ddApp: string | null; hubspot: string | null }
+type Credentials = { ddPat: string | null; ddApi: string | null; ddApp: string | null }
 
 function readAll(): Credentials {
   return {
     ddPat: readCredential('datadog-pat'),
     ddApi: readCredential('datadog-api-key'),
     ddApp: readCredential('datadog-app-key'),
-    hubspot: readCredential('hubspot'),
   }
 }
 
@@ -42,10 +40,7 @@ function useCredentials(): Credentials {
     const check = () =>
       setCredentials((current) => {
         const next = readAll()
-        return next.ddPat === current.ddPat &&
-          next.ddApi === current.ddApi &&
-          next.ddApp === current.ddApp &&
-          next.hubspot === current.hubspot
+        return next.ddPat === current.ddPat && next.ddApi === current.ddApi && next.ddApp === current.ddApp
           ? current
           : next
       })
@@ -81,7 +76,8 @@ export default function ApiUiUsageApp() {
     }
   }, [datadogKeys, host])
 
-  const data = useUsageData(datadogKeys, credentials.hubspot, nonce)
+  // Customer names (HubSpot) are not shown on this dashboard, so no HubSpot token is passed.
+  const data = useUsageData(datadogKeys, null, nonce)
   const d = data.datadog
 
   const view = useMemo(() => {
@@ -104,18 +100,17 @@ export default function ApiUiUsageApp() {
     }
   }, [d])
 
-  const names = data.names.status === 'ok' ? nameLookup(data.names.data) : null
   const regularCut = mapState(view.thresholds, (rows) => rows.find((row) => row.min_days === TARGET_DAYS) ?? null)
   const topModule = mapState(view.modules, (rows) => (rows[0] ? moduleLabel(rows[0].module) : null))
 
   const errors = [
     ...new Set(
-      [...Object.values(d), data.names]
+      Object.values(d)
         .filter((state): state is { status: 'error'; message: string } => state.status === 'error')
         .map((state) => state.message),
     ),
   ]
-  const loading = Object.values(d).some((state) => state.status === 'loading') || data.names.status === 'loading'
+  const loading = Object.values(d).some((state) => state.status === 'loading')
 
   return (
     <div className="uu">
@@ -153,8 +148,8 @@ export default function ApiUiUsageApp() {
 
         {!hasProxy() ? (
           <p className="uu-banner">
-            This build has no proxy. Datadog and HubSpot block requests sent straight from a web page, so the data will not
-            load here. Run the app with <code>npm run dev</code> or <code>npm run preview</code>.
+            This build has no proxy. Datadog blocks requests sent straight from a web page, so the data will not load
+            here. Run the app with <code>npm run dev</code> or <code>npm run preview</code>.
           </p>
         ) : null}
 
@@ -171,11 +166,6 @@ export default function ApiUiUsageApp() {
                   ))}
                 </ul>
               </div>
-            ) : null}
-            {credentials.hubspot === null ? (
-              <p className="uu-banner">
-                Customer names come from HubSpot. Add a HubSpot private app token under API keys to show them.
-              </p>
             ) : null}
 
             <p className="uu-takeaway" id="takeaway">
@@ -264,12 +254,11 @@ export default function ApiUiUsageApp() {
               {(rows) => (
                 <Table
                   id="regular-table"
-                  head={['#', 'Account', 'Customer', 'Regular people (5+ days)', 'All people', 'Regular share']}
-                  numeric={[true, false, false, true, true, true]}
+                  head={['#', 'Account', 'Regular people (5+ days)', 'All people', 'Regular share']}
+                  numeric={[true, false, true, true, true]}
                   rows={rows.map((row) => [
                     String(row.rank),
                     row.code,
-                    <Customer key="customer" code={row.code} names={names} />,
                     fmt(row.regular),
                     fmt(row.people),
                     pct(row.share_pct),
@@ -298,12 +287,11 @@ export default function ApiUiUsageApp() {
               Ranked by number of UI requests in the last 14 days. Each bar shows how the account’s requests split across its
               5 most used modules.
             </p>
-            <Loaded state={view.top10Accounts}>{(rows) => <AccountTable id="top-table" rows={rows} names={names} />}</Loaded>
+            <Loaded state={view.top10Accounts}>{(rows) => <AccountTable id="top-table" rows={rows} />}</Loaded>
             <Loaded state={view.top10}>
               {(rows) => (
                 <AccountModulesChart
                   rows={rows}
-                  names={names}
                   label="Share of requests by module for the 10 busiest Live accounts, top 5 modules each"
                 />
               )}
@@ -316,13 +304,12 @@ export default function ApiUiUsageApp() {
               listed here.
             </p>
             <Loaded state={view.bottom10Accounts}>
-              {(rows) => <AccountTable id="bottom-table" rows={rows} names={names} />}
+              {(rows) => <AccountTable id="bottom-table" rows={rows} />}
             </Loaded>
             <Loaded state={view.bottom10}>
               {(rows) => (
                 <AccountModulesChart
                   rows={rows}
-                  names={names}
                   label="Share of requests by module for the 10 Live accounts with the fewest UI requests, top 5 modules each"
                 />
               )}
@@ -355,15 +342,9 @@ export default function ApiUiUsageApp() {
                   <pre>{query.sql}</pre>
                 </div>
               ))}
-              <div className="uu-query">
-                <p>
-                  <b>Customer names</b> — HubSpot Accounts object (p3981662_accounts), every record with account_status = Live,
-                  read through the CRM search API.
-                </p>
-              </div>
             </details>
             <p className="uu-muted uu-foot">
-              Source: Datadog logs, service apaleo-ui-api, production, last 14 days (DDSQL); customer names from HubSpot.
+              Source: Datadog logs, service apaleo-ui-api, production, last 14 days (DDSQL).
               {data.loadedAt !== null ? ` Loaded ${new Date(data.loadedAt).toLocaleString()}.` : ''}
             </p>
           </>
@@ -377,10 +358,10 @@ function KeyPrompt({ credentials, onOpen }: { credentials: Credentials; onOpen?:
   const half = credentials.ddApi !== null ? 'an application key' : credentials.ddApp !== null ? 'an API key' : null
   return (
     <section className="uu-prompt" aria-labelledby="uu-prompt-title">
-      <h2 id="uu-prompt-title">Connect Datadog and HubSpot</h2>
+      <h2 id="uu-prompt-title">Connect Datadog</h2>
       <p>
-        This page reads the Apaleo API request logs from Datadog and customer names from HubSpot, using your own
-        credentials. Add them under API keys; the page loads as soon as Datadog access is saved.
+        This page reads the Apaleo API request logs from Datadog, using your own credentials. Add them under API
+        keys; the page loads as soon as Datadog access is saved.
       </p>
       <ul>
         <li>
@@ -388,11 +369,10 @@ function KeyPrompt({ credentials, onOpen }: { credentials: Credentials; onOpen?:
           together with an Application Key (use the secret Key value, not the Key ID).
           {half !== null ? ` You have saved one key; add ${half} as well, or an Access Token instead.` : ''}
         </li>
-        {credentials.hubspot === null ? <li>HubSpot private app token (optional, for customer names)</li> : null}
       </ul>
       <p className="uu-muted">
         Give the Datadog token or application key the <code>timeseries_query</code> scope; you also need read access to
-        logs. The HubSpot token needs <code>crm.objects.custom.read</code>. Credentials stay in this browser’s localStorage.
+        logs. Credentials stay in this browser’s localStorage.
       </p>
       {onOpen ? (
         <button type="button" onClick={onOpen}>
@@ -474,18 +454,13 @@ function Table({
   )
 }
 
-function Customer({ code, names }: { code: string; names: Map<string, string> | null }) {
-  const name = names?.get(code)
-  return name ? <>{name}</> : <span className="uu-muted">—</span>
-}
-
-function AccountTable({ id, rows, names }: { id: string; rows: readonly AccountTotalRow[]; names: Map<string, string> | null }) {
+function AccountTable({ id, rows }: { id: string; rows: readonly AccountTotalRow[] }) {
   return (
     <Table
       id={id}
-      head={['#', 'Account', 'Customer', 'UI requests']}
-      numeric={[true, false, false, true]}
-      rows={rows.map((row) => [String(row.rank), row.code, <Customer key="customer" code={row.code} names={names} />, fmt(row.requests)])}
+      head={['#', 'Account', 'UI requests']}
+      numeric={[true, false, true]}
+      rows={rows.map((row) => [String(row.rank), row.code, fmt(row.requests)])}
     />
   )
 }

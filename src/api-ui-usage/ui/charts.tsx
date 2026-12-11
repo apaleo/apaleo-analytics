@@ -323,11 +323,9 @@ export function ModulesChart({ rows }: { rows: readonly ModuleRow[] }) {
 /** One stacked bar per account: its 5 most used modules as shares of its requests, the rest in grey. */
 export function AccountModulesChart({
   rows,
-  names,
   label,
 }: {
   rows: readonly AccountModuleRow[]
-  names: Map<string, string> | null
   label: string
 }) {
   const accounts = [...groupBy(rows, (row) => row.code)]
@@ -342,7 +340,6 @@ export function AccountModulesChart({
   for (const row of rows) byModule.set(row.module, (byModule.get(row.module) ?? 0) + row.requests)
   const order = [...byModule].sort((a, b) => b[1] - a[1]).map(([module]) => module)
   const color = (module: string) => SERIES[order.indexOf(module) % SERIES.length]
-  const nameOf = (code: string) => names?.get(code) ?? null
 
   return (
     <>
@@ -360,10 +357,7 @@ export function AccountModulesChart({
       </div>
       <ChartBox label={label}>
         {(W, tip) => {
-          const labelText = (code: string) => {
-            const name = nameOf(code)
-            return name ? `${shorten(name, 26)} · ${code}` : code
-          }
+          const labelText = (code: string) => code
           const labelW = Math.min(textWidth(accounts.map((account) => labelText(account.code))) + 12, Math.max(120, W * 0.45))
           const valueW = textWidth(accounts.map((account) => compact(account.total))) + 10
           const barH = 20
@@ -374,7 +368,6 @@ export function AccountModulesChart({
             <svg className="uu-svg" width={W} height={accounts.length * step + 4}>
               {accounts.map((account, index) => {
                 const y = index * step + 2
-                const who = nameOf(account.code) ? `${nameOf(account.code)} (${account.code})` : account.code
                 let offset = 0
                 const segments = account.mods.map((module) => {
                   const start = offset
@@ -399,7 +392,7 @@ export function AccountModulesChart({
                         onMouseMove={(event) =>
                           tip.show(
                             [
-                              `${who} · ${moduleLabel(module.module)}`,
+                              `${account.code} · ${moduleLabel(module.module)}`,
                               `${fmt(module.requests)} requests`,
                               `${share(module.share)} of the account’s UI requests`,
                             ],
