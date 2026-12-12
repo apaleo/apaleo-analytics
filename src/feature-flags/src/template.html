@@ -28,6 +28,8 @@ h1{font-size:22px;font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.01
 .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
 @media (max-width:640px){.bar{grid-template-columns:1fr}.refresh{align-items:flex-start}.status{text-align:left}}
 label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:0}
+.check{grid-column:1 / -1;flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--fg);cursor:pointer}
+.check input{width:16px;height:16px;padding:0;margin:0;flex:none;accent-color:var(--accent)}
 select,input{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%;box-sizing:border-box}
 #q{font-family:var(--mono)}
 select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -94,6 +96,10 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
     <label for="flag">Flag
       <select id="flag"><option value="">All flags</option></select>
     </label>
+    <label class="check" for="show-internal">
+      <input id="show-internal" type="checkbox">
+      Show internal and dev accounts
+    </label>
   </form>
 
   <div class="meta">
@@ -120,7 +126,8 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
     <li>"All accounts" means the flag is on by default in that environment, so every account has it.</li>
     <li>MCP read-only and read/write have no flag in ConfigCat. Users get them through the MCP Read and MCP Manage roles.</li>
     <li>Agentic dashboards: for some accounts the flag is on only for named users, not the whole account. Those accounts are listed too.</li>
-    <li>Internal and test accounts are included, for example RRQL, NVAR, UZKC, RYUH and DEMO.</li>
+    <li>Internal accounts are left out of the lists unless "Show internal and dev accounts" is on: RRQL, RPEU, UZKC, RYUH, NVAR, HYAC, SLWZ, BZLX, HRLO, GZKJ, THTV, FNXM, DEMO, HOTK, QHER, QRBL, MJUS.</li>
+    <li>Dev accounts are left out the same way: BGXA, MPOB.</li>
     <li>Refresh data reads Main Config (V2) live from the ConfigCat Public Management API with your API credentials, which stay in this browser. Load export file does the same from a JSON export. Editors of this page save the result for everyone; other viewers keep it in their own browser.</li>
   </ul>
 </div>
@@ -149,17 +156,24 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 <script>
 const FLAGS=[["Staff agent – read-only","staffFacingAgent"],["Staff agent – read/write","cohostWritesEnabled"],["Context Manager","operatingModelManager"],["Agentic dashboards","fluidDashboard"],["Data warehouse","enableDataplatformApiAccess"],["SSO / SAML","singleSignOn"],["Custom user roles","customUserRoles"],["IP safelisting","ipAllowlistingEnabled"]];
 const ENVS=["Production","Staging"];
+const INTERNAL=["RRQL","RPEU","UZKC","RYUH","NVAR","HYAC","SLWZ","BZLX","HRLO","GZKJ","THTV","FNXM","DEMO","HOTK","QHER","QRBL","MJUS"];
+const DEV=["BGXA","MPOB"];
+const HIDDEN=new Set(INTERNAL.concat(DEV));
 let DATA=/*@DATA@*/null;
 let ASOF="@ASOF@";
 const TPL="@TPL@";
 const $=id=>document.getElementById(id);
-const qEl=$('q'),flagEl=$('flag'),tb=$('rows');
+const qEl=$('q'),flagEl=$('flag'),showEl=$('show-internal'),tb=$('rows');
 for(const [name,f] of FLAGS){const o=document.createElement('option');o.value=f;o.textContent=name+' ('+f+')';flagEl.appendChild(o);}
 
 function list(r,env){return r[2][env];}
+function shown(l){
+  if(l==null||!l.length||l[0]==='*'||showEl.checked)return l;
+  return l.filter(c=>!HIDDEN.has(c));
+}
 function visible(){
   const q=qEl.value.trim().toUpperCase(),f=flagEl.value;
-  return DATA.filter(r=>(!f||r[1]===f)&&(!q||ENVS.some(e=>{const l=list(r,e)||[];return l.includes('*')||l.some(c=>c.includes(q));})));
+  return DATA.filter(r=>(!f||r[1]===f)&&(!q||ENVS.some(e=>{const l=shown(list(r,e))||[];return l.includes('*')||l.some(c=>c.includes(q));})));
 }
 function codesCell(tr,l,q){
   const td=tr.insertCell();td.className='codes';
@@ -174,7 +188,7 @@ function codesCell(tr,l,q){
     if(i<l.length-1)td.append(', ');
   });
 }
-function matchingCodes(rows,q){const s=new Set();rows.forEach(r=>ENVS.forEach(e=>(list(r,e)||[]).forEach(c=>{if(c!=='*'&&(!q||c.includes(q)))s.add(c);})));return s;}
+function matchingCodes(rows,q){const s=new Set();rows.forEach(r=>ENVS.forEach(e=>(shown(list(r,e))||[]).forEach(c=>{if(c!=='*'&&(!q||c.includes(q)))s.add(c);})));return s;}
 function render(){
   $('asof').textContent=ASOF;
   const q=qEl.value.trim().toUpperCase();
@@ -183,7 +197,7 @@ function render(){
   for(const r of rows){
     const tr=tb.insertRow();
     const tf=tr.insertCell();tf.className='feat';tf.append(r[0]);const fl=document.createElement('span');fl.className='flag';fl.textContent=r[1];tf.appendChild(fl);
-    for(const e of ENVS)codesCell(tr,list(r,e),q);
+    for(const e of ENVS)codesCell(tr,shown(list(r,e)),q);
   }
   if(!rows.length){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=3;td.className='empty';td.textContent=q?'No flag in this selection is switched on for "'+q+'".':'No flags match these filters.';}
   const codes=matchingCodes(rows,q);
@@ -360,9 +374,9 @@ $('dlg-form').addEventListener('submit',ev=>{
 $('creds').addEventListener('click',()=>openDlg());
 $('refresh').addEventListener('click',()=>{const c=getCreds()||sessionCreds;if(c)refreshLive(c);else openDlg();});
 
-qEl.addEventListener('input',render);flagEl.addEventListener('input',render);
+qEl.addEventListener('input',render);flagEl.addEventListener('input',render);showEl.addEventListener('change',render);
 $('filters').addEventListener('submit',e=>e.preventDefault());
-$('reset').addEventListener('click',()=>{qEl.value='';flagEl.value='';render();});
+$('reset').addEventListener('click',()=>{qEl.value='';flagEl.value='';showEl.checked=false;render();});
 $('copy').addEventListener('click',()=>{
   const text=[...matchingCodes(visible(),qEl.value.trim().toUpperCase())].sort().join(', ');
   const t=$('toast');const done=m=>{t.textContent=m;t.hidden=false;setTimeout(()=>{t.hidden=true;},1800);};
