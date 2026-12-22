@@ -126,7 +126,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
     <li>"All accounts" means the flag is on by default in that environment, so every account has it.</li>
     <li>MCP read-only and read/write have no flag in ConfigCat. Users get them through the MCP Read and MCP Manage roles.</li>
     <li>Agentic dashboards: for some accounts the flag is on only for named users, not the whole account. Those accounts are listed too.</li>
-    <li>Internal accounts are left out of the lists unless "Show internal and dev accounts" is on: RRQL, RPEU, UZKC, RYUH, NVAR, HYAC, SLWZ, BZLX, HRLO, GZKJ, THTV, FNXM, DEMO, HOTK, QHER, QRBL, MJUS.</li>
+    <li>Internal accounts are left out of the lists unless "Show internal and dev accounts" is on: RRQL, RPEU, UZKC, RYUH, NVAR, HYAC, SLWZ, BZLX, HRLO, GZKJ, THTV, FNXM, DEMO, HOTK, QHER, QRBL, MJUS, DSLY, QRBQ, HEGP.</li>
     <li>Dev accounts are left out the same way: BGXA, MPOB.</li>
     <li>Refresh data reads Main Config (V2) live from the ConfigCat Public Management API with your API credentials, which stay in this browser. Load export file does the same from a JSON export. Editors of this page save the result for everyone; other viewers keep it in their own browser.</li>
   </ul>
@@ -156,7 +156,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 <script>
 const FLAGS=[["Staff agent – read-only","staffFacingAgent"],["Staff agent – read/write","cohostWritesEnabled"],["Context Manager","operatingModelManager"],["Agentic dashboards","fluidDashboard"],["Data warehouse","enableDataplatformApiAccess"],["SSO / SAML","singleSignOn"],["Custom user roles","customUserRoles"],["IP safelisting","ipAllowlistingEnabled"]];
 const ENVS=["Production","Staging"];
-const INTERNAL=["RRQL","RPEU","UZKC","RYUH","NVAR","HYAC","SLWZ","BZLX","HRLO","GZKJ","THTV","FNXM","DEMO","HOTK","QHER","QRBL","MJUS"];
+const INTERNAL=["RRQL","RPEU","UZKC","RYUH","NVAR","HYAC","SLWZ","BZLX","HRLO","GZKJ","THTV","FNXM","DEMO","HOTK","QHER","QRBL","MJUS","DSLY","QRBQ","HEGP"];
 const DEV=["BGXA","MPOB"];
 const HIDDEN=new Set(INTERNAL.concat(DEV));
 let DATA=/*@DATA@*/null;
