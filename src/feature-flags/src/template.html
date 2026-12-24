@@ -100,6 +100,10 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
       <input id="show-internal" type="checkbox">
       Show internal and dev accounts
     </label>
+    <label class="check" for="show-customer-test">
+      <input id="show-customer-test" type="checkbox">
+      Show customer's testing accounts
+    </label>
   </form>
 
   <div class="meta">
@@ -128,6 +132,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
     <li>Agentic dashboards: for some accounts the flag is on only for named users, not the whole account. Those accounts are listed too.</li>
     <li>Internal accounts are left out of the lists unless "Show internal and dev accounts" is on: RRQL, RPEU, UZKC, RYUH, NVAR, HYAC, SLWZ, BZLX, HRLO, GZKJ, THTV, FNXM, DEMO, HOTK, QHER, QRBL, MJUS, DSLY, QRBQ, HEGP, CQAZ, OVZX, SHZM.</li>
     <li>Dev accounts are left out the same way: BGXA, MPOB.</li>
+    <li>Customer's testing accounts are left out of the lists unless "Show customer's testing accounts" is on: CSRI, CPKU, AGPQ, UGLG, PTSK, GYIQ, JBNP, KNGU, LDCB, LVIU, NBQE, HSCQ, BUXG, NPSH, BPKM, MRBY, PZDQ, XRTR, YJED, WQHV, ZBKE.</li>
     <li>Refresh data reads Main Config (V2) live from the ConfigCat Public Management API with your API credentials, which stay in this browser. Load export file does the same from a JSON export. Editors of this page save the result for everyone; other viewers keep it in their own browser.</li>
   </ul>
 </div>
@@ -158,18 +163,19 @@ const FLAGS=[["Staff agent – read-only","staffFacingAgent"],["Staff agent – 
 const ENVS=["Production","Staging"];
 const INTERNAL=["RRQL","RPEU","UZKC","RYUH","NVAR","HYAC","SLWZ","BZLX","HRLO","GZKJ","THTV","FNXM","DEMO","HOTK","QHER","QRBL","MJUS","DSLY","QRBQ","HEGP","CQAZ","OVZX","SHZM"];
 const DEV=["BGXA","MPOB"];
+const CUSTOMER_TEST=new Set(["CSRI","CPKU","AGPQ","UGLG","PTSK","GYIQ","JBNP","KNGU","LDCB","LVIU","NBQE","HSCQ","BUXG","NPSH","BPKM","MRBY","PZDQ","XRTR","YJED","WQHV","ZBKE"]);
 const HIDDEN=new Set(INTERNAL.concat(DEV));
 let DATA=/*@DATA@*/null;
 let ASOF="@ASOF@";
 const TPL="@TPL@";
 const $=id=>document.getElementById(id);
-const qEl=$('q'),flagEl=$('flag'),showEl=$('show-internal'),tb=$('rows');
+const qEl=$('q'),flagEl=$('flag'),showEl=$('show-internal'),showTestEl=$('show-customer-test'),tb=$('rows');
 for(const [name,f] of FLAGS){const o=document.createElement('option');o.value=f;o.textContent=name+' ('+f+')';flagEl.appendChild(o);}
 
 function list(r,env){return r[2][env];}
 function shown(l){
-  if(l==null||!l.length||l[0]==='*'||showEl.checked)return l;
-  return l.filter(c=>!HIDDEN.has(c));
+  if(l==null||!l.length||l[0]==='*')return l;
+  return l.filter(c=>(showEl.checked||!HIDDEN.has(c))&&(showTestEl.checked||!CUSTOMER_TEST.has(c)));
 }
 function visible(){
   const q=qEl.value.trim().toUpperCase(),f=flagEl.value;
@@ -374,9 +380,9 @@ $('dlg-form').addEventListener('submit',ev=>{
 $('creds').addEventListener('click',()=>openDlg());
 $('refresh').addEventListener('click',()=>{const c=getCreds()||sessionCreds;if(c)refreshLive(c);else openDlg();});
 
-qEl.addEventListener('input',render);flagEl.addEventListener('input',render);showEl.addEventListener('change',render);
+qEl.addEventListener('input',render);flagEl.addEventListener('input',render);showEl.addEventListener('change',render);showTestEl.addEventListener('change',render);
 $('filters').addEventListener('submit',e=>e.preventDefault());
-$('reset').addEventListener('click',()=>{qEl.value='';flagEl.value='';showEl.checked=false;render();});
+$('reset').addEventListener('click',()=>{qEl.value='';flagEl.value='';showEl.checked=false;showTestEl.checked=false;render();});
 $('copy').addEventListener('click',()=>{
   const text=[...matchingCodes(visible(),qEl.value.trim().toUpperCase())].sort().join(', ');
   const t=$('toast');const done=m=>{t.textContent=m;t.hidden=false;setTimeout(()=>{t.hidden=true;},1800);};
